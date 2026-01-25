@@ -39,12 +39,14 @@ def run_pytest_with_coverage(
     # --cov-report=term: show coverage in terminal
     # --cov-report=html: generate HTML coverage report
     # -v: verbose output
+    # Measure coverage only for the specific source file, not the entire directory
+    # This gives accurate coverage percentage for the file being tested
     cmd = [
         sys.executable,  # Use the same Python interpreter
         "-m",
         "pytest",
         str(test_file_path),
-        f"--cov={source_file_path.parent}",
+        f"--cov={source_file_path}",  # Changed from parent directory to specific file
         f"--cov-report=term",
         f"--cov-report=html:{htmlcov_dir}",
         "-v",

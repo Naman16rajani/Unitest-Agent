@@ -3,21 +3,17 @@
 CLI Runner for LLM-Optimized CrewAI Unit Test Generation System
 """
 
-import logging
-import sys
 import argparse
-from pathlib import Path
-from datetime import datetime
-
-from config import LLMProvider, get_default_config, create_llm_instance
-from helpers.analysers.code_analyzer import CodeAnalyzer
-from agents.unittest_agent.unittest_agent import UnitTestAgent
-
-from workflow import workflow
-
-from pathlib import Path
+import logging
 import os
 import sys
+from datetime import datetime
+from pathlib import Path
+
+from config import LLMProvider, get_default_config, create_llm_instance
+from helpers.analyzers.code_analyzer import CodeAnalyzer
+from agents.unittest_agent.unittest_agent import UnitTestAgent
+from workflow_enhanced import enhanced_workflow, workflow
 
 # Add current directory to sys.path to ensure project modules can be imported
 sys.path.append(os.getcwd())
@@ -89,11 +85,11 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python main.py                              # Use default sample file
-  python main.py sample_code/calculator.py   # Test specific file
-  python main.py sample_code/                # Process all files in folder
-  python main.py --llm openai sample.py      # Use OpenAI
-  python main.py --help                      # Show this help
+  python main.py                                       # Use default sample file
+  python main.py examples/sample_code/calculator.py   # Test specific file
+  python main.py examples/sample_code/                # Process all files in folder
+  python main.py --llm openai sample.py               # Use OpenAI
+  python main.py --help                               # Show this help
 
 Supported LLM providers: gemini, openai, claude, ollama
         """,
@@ -102,8 +98,8 @@ Supported LLM providers: gemini, openai, claude, ollama
     parser.add_argument(
         "path",
         nargs="?",
-        default="sample_code/calculator.py",
-        help="Python file or folder to generate tests for (default: sample_code/simple_cal)",
+        default="examples/sample_code/calculator.py",
+        help="Python file or folder to generate tests for (default: examples/sample_code/calculator.py)",
     )
 
     parser.add_argument(
@@ -115,8 +111,22 @@ Supported LLM providers: gemini, openai, claude, ollama
 
     parser.add_argument(
         "--output",
-        default="sample_code/generated_tests",
-        help="Output directory for generated tests (default: sample_code/simple_cal/generated_tests)",
+        default="generated_tests",
+        help="Output directory for generated tests (default: generated_tests)",
+    )
+
+    parser.add_argument(
+        "--coverage-target",
+        type=float,
+        default=80.0,
+        help="Target coverage percentage (default: 80.0)",
+    )
+
+    parser.add_argument(
+        "--enhanced",
+        action="store_true",
+        default=True,
+        help="Use enhanced workflow with coverage iteration and error resolution (default: True)",
     )
 
     parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
@@ -143,7 +153,10 @@ Supported LLM providers: gemini, openai, claude, ollama
         llm_provider_enum = getattr(LLMProvider, args.llm.upper())
         print(f"🔧 Initializing LLM provider: {llm_provider_enum.value}...")
         config = get_default_config(llm_provider_enum, output_directory=args.output)
-        print(f"✅ {config}\n")
+        config.testing.coverage_target = args.coverage_target
+        print(f"✅ {config}")
+        print(f"🎯 Coverage Target: {args.coverage_target}%")
+        print(f"🚀 Enhanced Mode: {'ON' if args.enhanced else 'OFF'}\n")
         llm_instance = create_llm_instance(config.llm)
         print("✅ LLM instance created successfully\n")
 
@@ -161,7 +174,6 @@ Supported LLM providers: gemini, openai, claude, ollama
         # Determine base path for relative calculations
         base_path = input_path.parent if input_path.is_file() else input_path
         token = 0
-        import os
 
         current_dir = os.getcwd()
         print(current_dir)
@@ -185,7 +197,13 @@ Supported LLM providers: gemini, openai, claude, ollama
             save_path = file_path / f"test_{file.name}"
             print("creating path:", save_path)
 
-            token += workflow(llm_instance, str(file), save_path, folder_structure)
+            # Use enhanced workflow if enabled
+            if args.enhanced:
+                token += enhanced_workflow(
+                    llm_instance, str(file), save_path, folder_structure, config
+                )
+            else:
+                token += workflow(llm_instance, str(file), save_path, folder_structure)
             print("✅ Done\n")
         print("🎉 All tasks completed!" f"\nTotal tokens used: {token}")
 

@@ -1,4 +1,4 @@
-from helpers.analysers.code_analyzer import CodeAnalyzer
+from helpers.analyzers.code_analyzer import CodeAnalyzer
 from typing import Dict, List, Any, Optional
 
 

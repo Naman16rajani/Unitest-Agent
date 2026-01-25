@@ -1,27 +1,59 @@
-# Python-generated files
+# Python bytecode and cache
 __pycache__/
-*.py[oc]
+**/__pycache__/
+
+*.py[cod]
+*$py.class
+*.so
+.Python
+**/htmlcov/
+# Build and distribution
 build/
 dist/
 wheels/
-*.egg-info
-.idea
-.vscode
-.
+*.egg-info/
+*.egg
+
 # Virtual environments
-.venv
+.venv/
+venv/
+ENV/
+env/
 .env
 
-test_analyzer.py
-test_generation.py
+# IDE and editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
 
-generated_*
-htmlcov
+# Testing and coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Logs and debug
+logs/
+*.log
+debug.log
+
+# Generated files
+generated_*/
+generated_tests/
+generated_unittest/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
 prompt.txt
 
-debug.log
-logs/
-*.pytest_cache
-
-.DS_Store
-list
+# Project-specific test files (remove if needed)
+test_analyzer.py
+test_generation.py

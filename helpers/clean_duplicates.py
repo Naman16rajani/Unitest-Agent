@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """
 Script to clean up existing test files with duplicate imports and fixtures.
+
+Run from the project root directory:
+    python scripts/clean_duplicates.py
 """
 import sys
 from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from helpers.merge_test_code import merge_test_code
 
 
@@ -24,8 +31,8 @@ def clean_test_file(file_path: Path):
 
 
 def main():
-    # Find all test files in generated_unittest directory
-    test_dir = Path("generated_unittest")
+    # Find all test files in generated_tests directory
+    test_dir = Path("generated_tests")
 
     if not test_dir.exists():
         print(f"Directory {test_dir} not found!")

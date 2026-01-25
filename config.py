@@ -66,6 +66,8 @@ class TestingConfig:
     framework: TestingFramework = TestingFramework.PYTEST
     coverage_target: float = 80.0
     max_retry_attempts: int = 3
+    max_coverage_iterations: int = 3
+    max_error_fix_attempts: int = 3
     parallel_execution: bool = True
     performance_testing: bool = False
     security_testing: bool = False
@@ -83,7 +85,7 @@ class SystemConfig:
     llm: LLMConfig
     testing: TestingConfig
     output_directory: str = "./generated_tests"
-    source_directory: str = "./sample_code"
+    source_directory: str = "./examples/sample_code"
     verbose: bool = True
     debug: bool = False
 
@@ -139,7 +141,10 @@ FRAMEWORK_CONFIGS = {
 }
 
 
-def get_default_config(llm_provider: LLMProvider = LLMProvider.GEMINI, output_directory: str = "./generated_tests") -> SystemConfig:
+def get_default_config(
+    llm_provider: LLMProvider = LLMProvider.GEMINI,
+    output_directory: str = "./generated_tests",
+) -> SystemConfig:
     """Get default system configuration with specified LLM provider"""
     llm_config_data = LLM_CONFIGS[llm_provider]
     print(llm_config_data)
@@ -164,7 +169,9 @@ def get_default_config(llm_provider: LLMProvider = LLMProvider.GEMINI, output_di
 
     testing_config = TestingConfig()
 
-    return SystemConfig(llm=llm_config, testing=testing_config, output_directory=output_directory)
+    return SystemConfig(
+        llm=llm_config, testing=testing_config, output_directory=output_directory
+    )
 
 
 def update_llm_provider(config: SystemConfig, provider: LLMProvider) -> SystemConfig:
@@ -284,12 +291,13 @@ def create_llm_instance(llm_config: LLMConfig) -> Any:
         try:
 
             from langchain_ollama import ChatOllama
+
             print(f"🤖 Using Ollama model: {llm_config.model}")
             return ChatOllama(
                 model=llm_config.model,
                 validate_model_on_init=True,
                 temperature=llm_config.temperature,
-                reasoning=True
+                reasoning=True,
             )
         except ImportError:
             raise ImportError(

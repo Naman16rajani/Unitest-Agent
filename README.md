@@ -1,7 +1,6 @@
 # UnitCraft 🧪✨
 
 [![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 
 Code to run 
@@ -135,15 +134,16 @@ uv run main.py my_script.py --llm ollama
 ### Programmatic Usage
 
 ```python
-from config import LLMProvider, create_llm_instance
-from workflow import workflow
+from config import LLMProvider, get_default_config, create_llm_instance
+from workflow_enhanced import workflow, enhanced_workflow
 
 # Create LLM instance
-llm = create_llm_instance(LLMProvider.GEMINI)
+config = get_default_config(LLMProvider.GEMINI)
+llm = create_llm_instance(config.llm)
 
-# Generate tests
-result = workflow(llm, "path/to/your/file.py")
-print(result)  # "unittest is generated" or error message
+# Generate tests using enhanced workflow
+result = enhanced_workflow(llm, "path/to/your/file.py", save_path, folder_structure, config)
+print(f"Tokens used: {result}")
 ```
 
 ## ⚙️ Configuration
@@ -201,39 +201,47 @@ Modify `config.py` to customize:
 Unitest-Agent/
 ├── main.py                     # CLI entry point
 ├── config.py                   # Configuration and LLM setup
-├── workflow.py                 # Main workflow orchestration
+├── workflow_enhanced.py        # Enhanced workflow with coverage iteration
 ├── setup.sh                    # Automated setup script
-├── pyproject.toml             # Project dependencies
+├── pyproject.toml              # Project dependencies
 ├── README.md                   # This file
 │
 ├── agents/                     # AI Agent implementations
-│   ├── agent.py               # Base agent class
-│   ├── prompt.py              # Prompt management
-│   └── unittest_agent/
-│       ├── unittest_agent.py         # Unit test generation agent
-│       └── unittest_agent_prompt.py  # Test generation prompts
+│   ├── agent.py                # Base agent class
+│   ├── prompt.py               # Prompt management
+│   ├── unittest_agent/         # Unit test generation
+│   ├── mock_class_agent/       # Mock class generation
+│   ├── error_resolver_agent/   # Error resolution
+│   └── existing_test_analyzer_agent/  # Test analysis
 │
 ├── helpers/                    # Utility functions
-│   ├── check_syntax.py        # Python syntax validation
-│   ├── clean_code.py          # Code cleaning utilities
-│   ├── prompt_writter.py      # Prompt formatting
-│   ├── read_file.py           # File reading utilities
-│   ├── save_code.py           # Save generated tests
-│   └── analysers/
+│   ├── check_syntax.py         # Python syntax validation
+│   ├── clean_code.py           # Code cleaning utilities
+│   ├── prompt_writer.py        # Prompt formatting
+│   ├── read_file.py            # File reading utilities
+│   ├── save_code.py            # Save generated tests
+│   ├── coverage_analyzer.py    # Coverage analysis
+│   ├── error_parser.py         # Error parsing
+│   ├── test_runner.py          # Test execution
+│   └── analyzers/
 │       ├── code_analyzer.py                # Code analysis base
+│       ├── class_formatter_analyzer.py     # Class extraction
 │       └── method_formatter_analyzer.py    # Method extraction
 │
-├── sample_code/                # Example Python files
-│   ├── calculator.py          # Simple calculator example
-│   ├── complex.py             # Complex example
-│   └── tensorflow.py          # ML framework example
+├── examples/                   # Example Python projects
+│   ├── sample_code/            # Simple examples
+│   ├── sample_project/         # Complex example project
+│   └── project/                # Additional examples
+│
+├── scripts/                    # Utility scripts
+│   └── clean_duplicates.py     # Test file deduplication
 │
 └── generated_tests/            # Output directory (auto-created)
 ```
 
 ## 💡 Examples
 
-### Sample Input (`sample_code/calculator.py`)
+### Sample Input (`examples/sample_code/calculator.py`)
 
 ```python
 class Calculator:
@@ -323,27 +331,3 @@ uv pip install -e .
 - The system will auto-retry up to 3 times
 - Try a different LLM provider
 - Check your input code is valid Python
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Built with [LangChain](https://www.langchain.com/)
-- Powered by leading LLM providers
-- Inspired by the need for automated, intelligent test generation
-
-## 📧 Contact
-
-**Naman Rajani**  
-GitHub: [@Naman16rajani](https://github.com/Naman16rajani)  
-Repository: [Unitest-Agent](https://github.com/Naman16rajani/Unitest-Agent)
-
-## 🌟 Star History
-
-If you find UnitCraft helpful, please consider giving it a star on GitHub! ⭐
-
----
-
-**Made with ❤️ by Naman Rajani**
