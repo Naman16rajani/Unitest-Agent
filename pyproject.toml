@@ -32,11 +32,11 @@ dependencies = [
 unitcraft = "main:main"
 
 [project.optional-dependencies]
-openai = ["langchain-openai>=0.1.0"]
+openai = ["langchain-openai>=1.1.14"]
 anthropic = ["langchain-anthropic>=0.1.0"]
 community = ["langchain-community>=0.3.0"]
 all = [
-    "langchain-openai>=0.1.0",
+    "langchain-openai>=1.1.14",
     "langchain-anthropic>=0.1.0",
     "langchain-community>=0.3.0"
 ]
